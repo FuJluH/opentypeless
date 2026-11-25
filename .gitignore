@@ -46,6 +46,7 @@ jelly-reference*.png
 
 # Local release artifacts
 .release-assets/
+src-tauri/tauri.bundle-local.json
 
 # Database files
 *.db

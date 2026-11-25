@@ -164,6 +164,11 @@ export interface SystemSceneOverride {
   prompt_template: string
 }
 
+export interface PromptOverride {
+  id: string
+  template: string
+}
+
 export interface ActiveScene {
   id: string
   source: SceneSource
@@ -210,6 +215,7 @@ export interface AppConfig {
   polish_chinese_script: PolishChineseScript
   custom_scenes: CustomScene[]
   system_scene_overrides: SystemSceneOverride[]
+  prompt_overrides: PromptOverride[]
   active_scene: ActiveScene | null
   family_scene_assignments: FamilySceneAssignment[]
   translate_enabled: boolean
@@ -747,6 +753,7 @@ const defaultConfig: AppConfig = {
   polish_chinese_script: 'preserve',
   custom_scenes: [],
   system_scene_overrides: [],
+  prompt_overrides: [],
   active_scene: null,
   family_scene_assignments: [],
   translate_enabled: false,

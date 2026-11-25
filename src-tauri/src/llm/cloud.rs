@@ -142,6 +142,7 @@ impl LlmProvider for CloudLlmProvider {
             target_lang: &req.target_lang,
             has_selected_text,
             voice_intent: Some(&req.voice_intent),
+            prompt_overrides: &req.prompt_overrides,
         });
 
         let mut messages = vec![serde_json::json!({ "role": "system", "content": system_prompt })];

@@ -14,6 +14,21 @@ pub struct ContextPolicy {
     pub forbidden_additions: &'static [&'static str],
 }
 
+pub(crate) const fn family_default_rule(family: ContextFamily) -> &'static str {
+    match family {
+        ContextFamily::Email => "Email: produce an email body when there is enough content. Use a greeting when the recipient is spoken, concise body paragraphs, and a light closing when appropriate. Do not generate a subject unless explicitly requested.",
+        ContextFamily::WorkChat => "Work chat: keep it casual and concise while preserving the user's tone. Use short sentences or simple line breaks when helpful. No greeting or sign-off.",
+        ContextFamily::PersonalChat => "Personal chat: keep the user's casual voice and short-message rhythm; do not turn it into a status report.",
+        ContextFamily::Document => "Document: use coherent paragraphs. Use short headings or bullet points when the spoken structure has sections, takeaways, or multiple items.",
+        ContextFamily::ProjectManagement => "Project management: format as a compact update with bullets for progress, blockers, and next steps when spoken. Do not invent owners, deadlines, or ticket fields.",
+        ContextFamily::DeveloperCollaboration => "Developer collaboration: format as a concise review or engineering note. Use bullets for issue, impact, and suggestion when helpful. Preserve technical identifiers, API names, versions, paths, and error tokens exactly.",
+        ContextFamily::PromptOrCode => "Prompt or code surface: make the spoken request explicit and usable. Use compact bullets for goal, constraints, and output shape when implied, but never invent code or unstated requirements.",
+        ContextFamily::Support => "Support: write a clear, empathetic reply. Use short paragraphs or numbered steps when next actions are spoken. Do not invent policy, entitlement, refund, or resolution claims.",
+        ContextFamily::Social => "Social: keep the user's voice and make it readable as a short post. No hashtags, emoji, or calls to action unless spoken.",
+        ContextFamily::General => "General: lightly polish into directly usable prose without assuming an artifact type.",
+    }
+}
+
 impl ContextPolicy {
     pub fn for_family(family: ContextFamily) -> Self {
         use ArtifactKind::*;
@@ -136,38 +151,18 @@ impl ContextPolicy {
     }
 
     pub fn render_family_rules(&self, family: ContextFamily) -> String {
-        let family_rule = match family {
-            ContextFamily::Email => {
-                "Email: produce an email body when there is enough content. Use a greeting when the recipient is spoken, concise body paragraphs, and a light closing when appropriate. Do not generate a subject unless explicitly requested."
-            }
-            ContextFamily::WorkChat => {
-                "Work chat: keep it casual and concise while preserving the user's tone. Use short sentences or simple line breaks when helpful. No greeting or sign-off."
-            }
-            ContextFamily::PersonalChat => {
-                "Personal chat: keep the user's casual voice and short-message rhythm; do not turn it into a status report."
-            }
-            ContextFamily::Document => {
-                "Document: use coherent paragraphs. Use short headings or bullet points when the spoken structure has sections, takeaways, or multiple items."
-            }
-            ContextFamily::ProjectManagement => {
-                "Project management: format as a compact update with bullets for progress, blockers, and next steps when spoken. Do not invent owners, deadlines, or ticket fields."
-            }
-            ContextFamily::DeveloperCollaboration => {
-                "Developer collaboration: format as a concise review or engineering note. Use bullets for issue, impact, and suggestion when helpful. Preserve technical identifiers, API names, versions, paths, and error tokens exactly."
-            }
-            ContextFamily::PromptOrCode => {
-                "Prompt or code surface: make the spoken request explicit and usable. Use compact bullets for goal, constraints, and output shape when implied, but never invent code or unstated requirements."
-            }
-            ContextFamily::Support => {
-                "Support: write a clear, empathetic reply. Use short paragraphs or numbered steps when next actions are spoken. Do not invent policy, entitlement, refund, or resolution claims."
-            }
-            ContextFamily::Social => {
-                "Social: keep the user's voice and make it readable as a short post. No hashtags, emoji, or calls to action unless spoken."
-            }
-            ContextFamily::General => {
-                "General: lightly polish into directly usable prose without assuming an artifact type."
-            }
-        };
+        self.render_family_rules_with(family, None)
+    }
+
+    pub fn render_family_rules_with(
+        &self,
+        family: ContextFamily,
+        family_rule_override: Option<&str>,
+    ) -> String {
+        let family_rule = family_rule_override
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .unwrap_or_else(|| family_default_rule(family));
         format!(
             "{family_rule}\nUse {:?} density. Add none of: {}.",
             self.density,

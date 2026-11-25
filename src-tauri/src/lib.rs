@@ -1203,6 +1203,7 @@ pub fn run() {
             commands::llm::test_llm_connection,
             commands::llm::bench_llm_connection,
             commands::llm::get_llm_model_capability,
+            commands::llm::get_prompt_definitions,
             commands::stt::bench_stt_connection,
             commands::llm::fetch_llm_models,
             commands::history::get_history,

@@ -1,6 +1,7 @@
 use crate::app_detector::registry::AppRegistry;
 use crate::app_detector::types::{BrowserAccessStatus, ContextFamily, ContextProfile};
 use crate::credentials::{migrate_legacy_config_secrets, SystemCredentialVault};
+use crate::llm::prompt_overrides::{sanitize_prompt_overrides, PromptOverride};
 use anyhow::Result;
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
@@ -348,6 +349,7 @@ pub struct AppConfig {
     pub polish_style: String,
     pub polish_custom_prompt: String,
     pub polish_chinese_script: String,
+    pub prompt_overrides: Vec<PromptOverride>,
     pub custom_scenes: Vec<CustomScene>,
     pub system_scene_overrides: Vec<SystemSceneOverride>,
     pub active_scene: Option<ActiveScene>,
@@ -405,6 +407,7 @@ impl Default for AppConfig {
             polish_style: "clean".to_string(),
             polish_custom_prompt: String::new(),
             polish_chinese_script: "preserve".to_string(),
+            prompt_overrides: Vec::new(),
             custom_scenes: Vec::new(),
             system_scene_overrides: Vec::new(),
             active_scene: None,
@@ -568,6 +571,8 @@ impl AppConfig {
         self.polish_style = normalize_polish_style(&self.polish_style).to_string();
         self.polish_custom_prompt = sanitize_polish_custom_prompt(&self.polish_custom_prompt);
         self.polish_chinese_script = "preserve".to_string();
+        self.prompt_overrides =
+            sanitize_prompt_overrides(std::mem::take(&mut self.prompt_overrides));
         sanitize_custom_scenes(&mut self.custom_scenes);
         sanitize_system_scene_overrides(&mut self.system_scene_overrides);
         sanitize_active_scene(&mut self.active_scene);
@@ -2384,6 +2389,26 @@ mod tests {
         let config = AppConfig::from_stored_value(value).unwrap();
 
         assert_eq!(config.polish_style, "clean");
+    }
+
+    #[test]
+    fn app_config_defaults_and_normalizes_prompt_overrides() {
+        let default_config = AppConfig::from_stored_value(serde_json::json!({})).unwrap();
+        assert!(default_config.prompt_overrides.is_empty());
+
+        let mut value = serde_json::to_value(AppConfig::default()).unwrap();
+        value["prompt_overrides"] = serde_json::json!([
+            { "id": "base_prompt", "template": "  custom base  " },
+            { "id": "base_prompt", "template": "duplicate" },
+            { "id": "unknown_block", "template": "ignored" },
+            { "id": "thought_aware_rules", "template": "   " }
+        ]);
+
+        let config = AppConfig::from_stored_value(value).unwrap();
+
+        assert_eq!(config.prompt_overrides.len(), 1);
+        assert_eq!(config.prompt_overrides[0].id, "base_prompt");
+        assert_eq!(config.prompt_overrides[0].template, "custom base");
     }
 
     #[test]

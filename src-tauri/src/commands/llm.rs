@@ -16,6 +16,11 @@ pub fn get_llm_model_capability(
     )
 }
 
+#[tauri::command]
+pub fn get_prompt_definitions() -> Vec<crate::llm::prompt_overrides::PromptDefinition> {
+    crate::llm::prompt_overrides::prompt_definitions()
+}
+
 fn synthetic_operation_id() -> String {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)

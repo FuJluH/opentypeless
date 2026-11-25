@@ -123,6 +123,19 @@ export function configWithoutProviderSecrets(config: AppConfig): AppConfig {
   return { ...config, stt_api_key: '', stt_custom_api_key: '', llm_api_key: '' }
 }
 
+export interface PromptDefinition {
+  id: string
+  title: string
+  description: string
+  default_text: string
+  max_chars: number
+  category: string
+}
+
+export async function getPromptDefinitions(): Promise<PromptDefinition[]> {
+  return invoke('get_prompt_definitions')
+}
+
 export async function saveOnboardingConfig(config: AppConfig): Promise<AppConfig> {
   if (config.stt_provider === 'custom-whisper' && config.stt_custom_api_key?.trim()) {
     await setCredential('stt', 'custom-whisper', config.stt_custom_api_key)

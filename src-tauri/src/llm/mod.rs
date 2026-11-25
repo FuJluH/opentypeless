@@ -3,6 +3,7 @@ pub mod context_policy;
 pub mod model_capabilities;
 pub mod openai;
 pub mod prompt;
+pub mod prompt_overrides;
 pub mod protocol;
 
 use async_trait::async_trait;
@@ -49,6 +50,8 @@ pub struct PolishRequest {
     pub selected_text: Option<String>,
     pub operation_id: Option<String>,
     pub voice_intent: crate::voice_intent::VoiceIntent,
+    #[serde(default)]
+    pub prompt_overrides: Vec<prompt_overrides::PromptOverride>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -147,6 +150,7 @@ mod provider_capability_tests {
 #[cfg(test)]
 mod context_prompt_contract_tests {
     use super::prompt::{build_context_system_prompt, ContextPromptOptions};
+    use super::prompt_overrides::PromptOverride;
     use crate::app_detector::types::{ContextFamily, ContextProfileSummary};
 
     fn context(family: ContextFamily, override_id: Option<&str>) -> ContextProfileSummary {
@@ -175,6 +179,7 @@ mod context_prompt_contract_tests {
             target_lang: "en",
             has_selected_text: false,
             voice_intent: None,
+            prompt_overrides: &[],
         })
     }
 
@@ -264,6 +269,7 @@ mod context_prompt_contract_tests {
             target_lang: "en",
             has_selected_text: true,
             voice_intent: Some(&intent),
+            prompt_overrides: &[],
         });
 
         assert!(prompt.contains("TRUSTED OPERATION: rewrite_selection"));
@@ -297,5 +303,59 @@ mod context_prompt_contract_tests {
         let thought_fixture: serde_json::Value =
             serde_json::from_str(include_str!("../../tests/fixtures/thought_aware.json")).unwrap();
         assert_eq!(thought_fixture["fixtures"].as_array().unwrap().len(), 10);
+    }
+
+    #[test]
+    fn prompt_overrides_replace_builtin_section_text() {
+        let overrides = vec![
+            PromptOverride {
+                id: "base_prompt".to_string(),
+                template: "Custom base rules.".to_string(),
+            },
+            PromptOverride {
+                id: "selected_text_addon".to_string(),
+                template: "\nCustom selected text rules.".to_string(),
+            },
+            PromptOverride {
+                id: "thought_aware_rules".to_string(),
+                template: "Custom disfluency rules.".to_string(),
+            },
+        ];
+        fn selected_prompt(
+            context: &ContextProfileSummary,
+            overrides: &[PromptOverride],
+        ) -> String {
+            build_context_system_prompt(ContextPromptOptions {
+                context,
+                dictionary: &[],
+                correction_rules: &[],
+                polish_style: "clean",
+                personal_style_prompt: "",
+                mapped_scene_prompt: "",
+                active_scene_prompt: "",
+                polish_custom_prompt: "",
+                translate_enabled: false,
+                target_lang: "en",
+                has_selected_text: true,
+                voice_intent: None,
+                prompt_overrides: overrides,
+            })
+        }
+
+        let cited = context(ContextFamily::General, None);
+        let prompt = selected_prompt(&cited, &overrides);
+        let default_prompt = prompt_for(&cited);
+        let default_selected = selected_prompt(&cited, &[]);
+
+        assert!(prompt.starts_with("Custom base rules."));
+        assert!(prompt.contains("Custom selected text rules."));
+        assert!(prompt.contains("Custom disfluency rules."));
+        assert!(!prompt.contains("SELECTED TEXT MODE"));
+        assert!(!prompt.contains("Treat disfluency conservatively"));
+        assert!(!prompt.contains("You are a voice-to-text assistant"));
+        assert!(default_prompt.contains("You are a voice-to-text assistant"));
+        assert!(default_prompt.contains("Treat disfluency conservatively"));
+        assert!(default_selected.contains("SELECTED TEXT MODE"));
+        assert!(!default_selected.contains("Custom selected text rules."));
     }
 }

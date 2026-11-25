@@ -2305,6 +2305,7 @@ impl PipelineHandle {
             selected_text,
             operation_id,
             voice_intent: voice_intent.clone(),
+            prompt_overrides: config.prompt_overrides.clone(),
         };
 
         let polish_result = provider.polish(&llm_config, &req, Some(&on_chunk)).await;

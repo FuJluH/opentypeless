@@ -273,6 +273,101 @@
     }
   },
   "settings": {
+    "prompts": "提示词",
+    "promptsDescription": "用于 AI 润色、翻译和场景的内置提示词。留空即可使用内置默认值。",
+    "promptsEmpty": "暂无可用提示词。",
+    "promptLoading": "正在加载提示词…",
+    "promptLoadFailed": "无法加载提示词",
+    "promptRetry": "重试",
+    "promptDefault": "内置默认值",
+    "promptUsingDefault": "正在使用内置默认值",
+    "promptOverridden": "已修改",
+    "promptOverridePlaceholder": "留空以使用内置默认提示词",
+    "promptCharCount": "{{used}} / {{max}} 个字符",
+    "promptCategoryBlockCount": "{{total}} 个提示词",
+    "promptCategoryOverriddenCount": "已修改 {{total}} 个",
+    "promptBlocks": {
+      "base_prompt": {
+        "title": "基础润色提示词",
+        "description": "应用于每次 AI 润色请求的核心指令。"
+      },
+      "selected_text_addon": {
+        "title": "选中文本规则",
+        "description": "当选中文本可作为上下文时使用的额外指令。"
+      },
+      "thought_aware_rules": {
+        "title": "推理模型规则",
+        "description": "适用于返回推理或思考内容的模型的指令。"
+      },
+      "polish_style_clean": {
+        "title": "精炼风格",
+        "description": "收紧措辞、删除冗词，同时保留原有语气。"
+      },
+      "polish_style_minimal": {
+        "title": "最小改动",
+        "description": "只修正语法、拼写和标点，不改动表述方式。"
+      },
+      "polish_style_structured": {
+        "title": "结构化风格",
+        "description": "把想法整理成清晰的句子和段落，逻辑顺序分明。"
+      },
+      "polish_style_professional": {
+        "title": "专业风格",
+        "description": "把语气调整为中性、适合商务场合的表达。"
+      },
+      "context_family_email": {
+        "title": "亲友邮件",
+        "description": "写给家人和好友的邮件场景提示。"
+      },
+      "context_family_work_chat": {
+        "title": "工作群聊",
+        "description": "团队聊天中简短消息的场景提示。"
+      },
+      "context_family_personal_chat": {
+        "title": "私人聊天",
+        "description": "一对一非正式对话的场景提示。"
+      },
+      "context_family_document": {
+        "title": "长文档",
+        "description": "多段落笔记和文档的场景提示。"
+      },
+      "context_family_project_management": {
+        "title": "项目管理",
+        "description": "任务、工单和问题追踪工具的场景提示。"
+      },
+      "context_family_developer_collaboration": {
+        "title": "开发协作",
+        "description": "代码评审、合并请求和技术讨论的场景提示。"
+      },
+      "context_family_prompt_or_code": {
+        "title": "提示词或代码",
+        "description": "提示词工程和代码片段的场景提示。"
+      },
+      "context_family_support": {
+        "title": "客户支持",
+        "description": "回复客户和支持工单的场景提示。"
+      },
+      "context_family_social": {
+        "title": "社交帖子",
+        "description": "简短的公开发布和评论的场景提示。"
+      },
+      "ask_base": {
+        "title": "提问基础提示词",
+        "description": "问答面板中提问所使用的核心指令。"
+      },
+      "ask_with_selected_text": {
+        "title": "结合选中文本提问",
+        "description": "问答面板收到选中文本作为上下文时使用的额外指令。"
+      }
+    },
+    "promptCategories": {
+      "core": "核心",
+      "operations": "操作",
+      "styles": "润色风格",
+      "context": "应用场景",
+      "ask": "问答面板"
+    },
+    "promptReset": "恢复默认",
     "title": "设置",
     "general": "通用",
     "speechRecognition": "语音识别",

@@ -50,6 +50,7 @@ type SafeScalarKey =
   | 'history_max_entries'
   | 'ui_language'
   | 'capsule_auto_hide'
+  | 'prompt_overrides'
 
 export type BackupSettings = Partial<Pick<AppConfig, SafeScalarKey>> & {
   voice_routing_flags?: VoiceRoutingFlags
@@ -100,6 +101,12 @@ export function createBackupSettings(config: AppConfig): BackupSettings {
       ? config.system_scene_overrides.map((scene) => ({
           id: scene.id,
           prompt_template: scene.prompt_template,
+        }))
+      : [],
+    prompt_overrides: Array.isArray(config.prompt_overrides)
+      ? config.prompt_overrides.map((override) => ({
+          id: override.id,
+          template: override.template,
         }))
       : [],
     active_scene: config.active_scene
@@ -257,6 +264,17 @@ export function mergeBackupSettings(current: AppConfig, backup: unknown): AppCon
   }
   if (Array.isArray(backup.system_scene_overrides)) {
     next.system_scene_overrides = backup.system_scene_overrides as SystemSceneOverride[]
+  }
+  if (Array.isArray(backup.prompt_overrides)) {
+    next.prompt_overrides = (backup.prompt_overrides as unknown[])
+      .filter(isRecord)
+      .map((override) => ({
+        id: String(override.id ?? ''),
+        template: String(override.template ?? ''),
+      }))
+      .filter((override) => override.id.length > 0)
+  } else {
+    next.prompt_overrides = current.prompt_overrides
   }
   if (backup.active_scene === null || isRecord(backup.active_scene)) {
     next.active_scene = backup.active_scene as ActiveScene | null

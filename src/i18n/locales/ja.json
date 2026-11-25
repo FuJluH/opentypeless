@@ -273,6 +273,100 @@
     }
   },
   "settings": {
+    "prompts": "Prompts",
+    "promptsDescription": "Built-in prompts used for AI polish, translation, and scenes. Leave a block empty to keep its built-in default.",
+    "promptsEmpty": "No prompts are available.",
+    "promptLoading": "Loading prompts…",
+    "promptLoadFailed": "Could not load prompts",
+    "promptRetry": "Retry",
+    "promptDefault": "Built-in default",
+    "promptUsingDefault": "Using the built-in default",
+    "promptOverridden": "Overridden",
+    "promptOverridePlaceholder": "Leave empty to use the built-in default",
+    "promptCharCount": "{{used}} / {{max}} characters",
+    "promptCategoryBlockCount": "{{total}} blocks",
+    "promptCategoryOverriddenCount": "{{total}} overridden",
+    "promptBlocks": {
+      "base_prompt": {
+        "title": "Base polishing prompt",
+        "description": "Core instructions applied to every AI polish request."
+      },
+      "selected_text_addon": {
+        "title": "Selected text rules",
+        "description": "Extra instructions used when selected text is available as context."
+      },
+      "thought_aware_rules": {
+        "title": "Reasoning model rules",
+        "description": "Instructions applied for models that expose reasoning or thinking output."
+      },
+      "polish_style_clean": {
+        "title": "Clean style",
+        "description": "Tightens wording and removes clutter while keeping the original tone."
+      },
+      "polish_style_minimal": {
+        "title": "Minimal edits",
+        "description": "Fixes only grammar, spelling, and punctuation without rephrasing."
+      },
+      "polish_style_structured": {
+        "title": "Structured style",
+        "description": "Groups ideas into clear sentences and paragraphs with a logical flow."
+      },
+      "polish_style_professional": {
+        "title": "Professional style",
+        "description": "Raises the register to a neutral, business-appropriate tone."
+      },
+      "context_family_email": {
+        "title": "Email to close contacts",
+        "description": "Hints for messages written to family and close friends."
+      },
+      "context_family_work_chat": {
+        "title": "Work chat",
+        "description": "Hints for short messages in team chat apps."
+      },
+      "context_family_personal_chat": {
+        "title": "Personal chat",
+        "description": "Hints for informal one-to-one conversations."
+      },
+      "context_family_document": {
+        "title": "Long-form document",
+        "description": "Hints for notes and documents that span several paragraphs."
+      },
+      "context_family_project_management": {
+        "title": "Project management",
+        "description": "Hints for tasks, tickets, and issue trackers."
+      },
+      "context_family_developer_collaboration": {
+        "title": "Developer collaboration",
+        "description": "Hints for code reviews, pull requests, and engineering discussions."
+      },
+      "context_family_prompt_or_code": {
+        "title": "Prompt or code",
+        "description": "Hints for prompt engineering and source code snippets."
+      },
+      "context_family_support": {
+        "title": "Customer support",
+        "description": "Hints for replies to customers and support tickets."
+      },
+      "context_family_social": {
+        "title": "Social post",
+        "description": "Hints for short public posts and comments."
+      },
+      "ask_base": {
+        "title": "Ask base prompt",
+        "description": "Core instructions used for questions asked from the Ask panel."
+      },
+      "ask_with_selected_text": {
+        "title": "Ask with selected text",
+        "description": "Extra instructions used when the Ask panel receives selected text as context."
+      }},
+    "promptCategories": {
+      "core": "Core",
+      "operations": "Operations",
+      "styles": "Polish styles",
+      "context": "App context",
+      "ask": "Ask panel"
+    },
+    "promptReset": "Reset to default",
     "title": "設定",
     "general": "一般",
     "speechRecognition": "音声認識",
