@@ -3,11 +3,13 @@ use std::collections::HashSet;
 use serde::{Deserialize, Serialize};
 
 use crate::app_detector::types::ContextFamily;
-use crate::commands::ask::{ASK_BASE_PROMPT, ASK_WITH_SELECTED_TEXT_PROMPT};
+use crate::commands::ask::{
+    ASK_BASE_PROMPT, ASK_TRANSFORMATION_PROMPT, ASK_WITH_SELECTED_TEXT_PROMPT,
+};
 
 use super::context_policy::family_default_rule;
 use super::prompt::{
-    BASE_PROMPT, POLISH_STYLE_CLEAN_ADDON, POLISH_STYLE_MINIMAL_ADDON,
+    BASE_PROMPT, POLISH_STYLE_CLEAN_ADDON, POLISH_STYLE_CUSTOM_ADDON, POLISH_STYLE_MINIMAL_ADDON,
     POLISH_STYLE_PROFESSIONAL_ADDON, POLISH_STYLE_STRUCTURED_ADDON, SELECTED_TEXT_ADDON,
     THOUGHT_AWARE_RULES,
 };
@@ -23,6 +25,7 @@ pub const POLISH_STYLE_CLEAN_ID: &str = "polish_style_clean";
 pub const POLISH_STYLE_MINIMAL_ID: &str = "polish_style_minimal";
 pub const POLISH_STYLE_STRUCTURED_ID: &str = "polish_style_structured";
 pub const POLISH_STYLE_PROFESSIONAL_ID: &str = "polish_style_professional";
+pub const POLISH_STYLE_CUSTOM_ID: &str = "polish_style_custom";
 
 pub const CONTEXT_FAMILY_EMAIL_ID: &str = "context_family_email";
 pub const CONTEXT_FAMILY_WORK_CHAT_ID: &str = "context_family_work_chat";
@@ -37,6 +40,7 @@ pub const CONTEXT_FAMILY_SOCIAL_ID: &str = "context_family_social";
 
 pub const ASK_BASE_ID: &str = "ask_base";
 pub const ASK_WITH_SELECTED_TEXT_ID: &str = "ask_with_selected_text";
+pub const ASK_TRANSFORMATION_ID: &str = "ask_transformation";
 
 struct PromptBlock {
     id: &'static str,
@@ -46,7 +50,7 @@ struct PromptBlock {
     default_text: &'static str,
 }
 
-static PROMPT_BLOCKS: [PromptBlock; 18] = [
+static PROMPT_BLOCKS: [PromptBlock; 20] = [
     PromptBlock {
         id: BASE_PROMPT_ID,
         title: "Base system prompt",
@@ -96,6 +100,13 @@ static PROMPT_BLOCKS: [PromptBlock; 18] = [
         description: "Built-in professional style for work communication.",
         category: "styles",
         default_text: POLISH_STYLE_PROFESSIONAL_ADDON,
+    },
+    PromptBlock {
+        id: POLISH_STYLE_CUSTOM_ID,
+        title: "Custom polish style",
+        description: "Built-in custom style that applies the explicit custom writing preferences.",
+        category: "styles",
+        default_text: POLISH_STYLE_CUSTOM_ADDON,
     },
     PromptBlock {
         id: CONTEXT_FAMILY_EMAIL_ID,
@@ -173,6 +184,13 @@ static PROMPT_BLOCKS: [PromptBlock; 18] = [
         description: "System prompt for Ask when selected text is attached as untrusted context.",
         category: "ask",
         default_text: ASK_WITH_SELECTED_TEXT_PROMPT,
+    },
+    PromptBlock {
+        id: ASK_TRANSFORMATION_ID,
+        title: "Ask transformation prompt",
+        description: "System prompt for Ask when the question asks for a rewrite or translation.",
+        category: "ask",
+        default_text: ASK_TRANSFORMATION_PROMPT,
     },
 ];
 
@@ -306,13 +324,14 @@ mod tests {
     fn prompt_definitions_cover_style_context_and_ask_blocks() {
         let definitions = prompt_definitions();
         let ids: Vec<&str> = definitions.iter().map(|item| item.id.as_str()).collect();
-        assert_eq!(definitions.len(), 18);
+        assert_eq!(definitions.len(), 20);
 
         for id in [
             POLISH_STYLE_CLEAN_ID,
             POLISH_STYLE_MINIMAL_ID,
             POLISH_STYLE_STRUCTURED_ID,
             POLISH_STYLE_PROFESSIONAL_ID,
+            POLISH_STYLE_CUSTOM_ID,
             CONTEXT_FAMILY_EMAIL_ID,
             CONTEXT_FAMILY_WORK_CHAT_ID,
             CONTEXT_FAMILY_PERSONAL_CHAT_ID,
@@ -324,6 +343,7 @@ mod tests {
             CONTEXT_FAMILY_SOCIAL_ID,
             ASK_BASE_ID,
             ASK_WITH_SELECTED_TEXT_ID,
+            ASK_TRANSFORMATION_ID,
         ] {
             assert!(ids.contains(&id), "missing prompt block {id}");
         }
