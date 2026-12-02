@@ -811,7 +811,6 @@
     "muteBackgroundAudio": "받아쓰기 중 다른 오디오 음소거",
     "aboutPage": {
       "version": "버전",
-      "checkUpdates": "업데이트 확인",
       "privacy": "개인정보 처리방침",
       "terms": "서비스 약관",
       "sourceCode": "소스 코드",
@@ -1299,39 +1298,6 @@
     "unexpectedError": "예기치 않은 오류가 발생했습니다.",
     "reload": "새로고침"
   },
-  "updates": {
-    "availableTitle": "업데이트 사용 가능",
-    "availableBody": "버전 {{version}}을 설치할 수 있습니다.",
-    "install": "업데이트 설치",
-    "installing": "설치 중...",
-    "dismiss": "닫기",
-    "error": "업데이트에 실패했습니다. 웹사이트에서 최신 버전을 다운로드하세요.",
-    "check": {
-      "titleChecking": "{{app}} 업데이트",
-      "titleAvailable": "업데이트 가능",
-      "titleDownloaded": "업데이트 다운로드됨",
-      "titleError": "업데이트를 확인할 수 없음",
-      "titleUpToDate": "최신 버전입니다!",
-      "checkingText": "업데이트를 확인하는 중...",
-      "downloadingText": "{{app}} {{latest}} 버전을 사용할 수 있습니다. 현재 {{current}} 버전을 사용 중입니다",
-      "downloadedText": "지금 다시 시작하여 최신 기능과 개선 사항을 경험해 보세요.",
-      "upToDateText": "{{app}} {{current}} 버전이 현재 최신 버전입니다.",
-      "restart": "다시 시작",
-      "gotIt": "확인",
-      "errors": {
-        "readOnlyTitle": "앱이 읽기 전용 디렉터리에 설치되어 있어 업데이트할 수 없습니다.",
-        "readOnlyFix": "이 문제를 해결하려면:",
-        "readOnlyStep1": "1. 앱을 응용 프로그램 폴더로 이동하세요",
-        "readOnlyStep2": "2. macOS Sierra 이상을 사용 중이라면 앱을 다운로드 폴더 밖으로 이동하세요",
-        "readOnlyStep3": "3. 앱을 이동한 후 다시 업데이트해 보세요",
-        "development": "개발 모드에서는 자동 업데이트를 사용할 수 없습니다. 최신 버전을 직접 다운로드하세요.",
-        "network": "업데이트 서버에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
-        "codeSigning": "현재 앱 버전을 확인할 수 없습니다. 공식 웹사이트에서 최신 버전을 다운로드하세요.",
-        "downloadLabel": "웹사이트에서 다운로드: ",
-        "other": "업데이트를 완료할 수 없습니다. 다시 시도해 주세요."
-      }
-    }
-  },
   "common": {
     "save": "저장",
     "close": "닫기",
@@ -1543,6 +1509,7 @@
     "hint": "말해서 테스트하세요. 막대가 움직이지 않으면 다른 마이크를 사용하세요.",
     "busy": "마이크 테스트 전에 현재 음성 작업을 끝내세요.",
     "previewError": "마이크를 미리 들을 수 없습니다. 권한을 확인하고 새로고침하세요.",
+    "previewExpired": "마이크 미리 듣기가 종료되었습니다. 다시 테스트하려면 새로고침을 클릭하세요.",
     "loading": "마이크 검색 중…",
     "empty": "마이크가 감지되지 않았습니다.",
     "loadError": "마이크를 불러올 수 없습니다. 새로고침하여 다시 시도하세요."

@@ -26,10 +26,6 @@ struct TrayLabels {
     about: &'static str,
     quit: &'static str,
     version: &'static str,
-    update_check: &'static str,
-    update_checking: &'static str,
-    update_downloading: &'static str,
-    update_ready: &'static str,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -52,29 +48,6 @@ impl TrayUpdateStatus {
     }
 }
 
-static UPDATE_STATUS: Mutex<TrayUpdateStatus> = Mutex::new(TrayUpdateStatus::Idle);
-
-/// Returns whether the status changed, so callers only rebuild the menu when needed.
-pub fn set_update_status(status: TrayUpdateStatus) -> bool {
-    let mut current = UPDATE_STATUS.lock().unwrap_or_else(|e| e.into_inner());
-    let changed = *current != status;
-    *current = status;
-    changed
-}
-
-fn update_status() -> TrayUpdateStatus {
-    *UPDATE_STATUS.lock().unwrap_or_else(|e| e.into_inner())
-}
-
-fn update_item(labels: &TrayLabels, status: TrayUpdateStatus) -> (&'static str, bool) {
-    match status {
-        TrayUpdateStatus::Idle => (labels.update_check, true),
-        TrayUpdateStatus::Checking => (labels.update_checking, false),
-        TrayUpdateStatus::Downloading => (labels.update_downloading, false),
-        TrayUpdateStatus::Downloaded => (labels.update_ready, true),
-    }
-}
-
 fn get_tray_labels(lang: &str) -> TrayLabels {
     match lang {
         "zh" => TrayLabels {
@@ -92,10 +65,6 @@ fn get_tray_labels(lang: &str) -> TrayLabels {
             about: "关于 OpenTypeless",
             quit: "退出 OpenTypeless",
             version: "版本",
-            update_check: "检查更新...",
-            update_checking: "检查更新中...",
-            update_downloading: "下载更新中...",
-            update_ready: "更新已准备好，立即重启吗？",
         },
         "ja" => TrayLabels {
             open_home: "OpenTypelessのホームを開く",
@@ -112,10 +81,6 @@ fn get_tray_labels(lang: &str) -> TrayLabels {
             about: "OpenTypeless について",
             quit: "OpenTypelessを終了",
             version: "バージョン",
-            update_check: "アップデートを確認...",
-            update_checking: "アップデートを確認中...",
-            update_downloading: "アップデートをダウンロード中...",
-            update_ready: "アップデートの準備ができました。今すぐ再起動しますか？",
         },
         "ko" => TrayLabels {
             open_home: "OpenTypeless 홈 열기",
@@ -132,10 +97,6 @@ fn get_tray_labels(lang: &str) -> TrayLabels {
             about: "OpenTypeless 정보",
             quit: "OpenTypeless 종료",
             version: "버전",
-            update_check: "업데이트 확인...",
-            update_checking: "업데이트 확인 중...",
-            update_downloading: "업데이트 다운로드 중...",
-            update_ready: "업데이트가 준비되었습니다. 지금 다시 시작할까요?",
         },
         "fr" => TrayLabels {
             open_home: "Ouvrir l'accueil d'OpenTypeless",
@@ -152,10 +113,6 @@ fn get_tray_labels(lang: &str) -> TrayLabels {
             about: "À propos d'OpenTypeless",
             quit: "Quitter OpenTypeless",
             version: "Version",
-            update_check: "Rechercher des mises à jour...",
-            update_checking: "Recherche de mises à jour...",
-            update_downloading: "Téléchargement de la mise à jour...",
-            update_ready: "Mise à jour prête, redémarrer maintenant ?",
         },
         "de" => TrayLabels {
             open_home: "OpenTypeless-Startseite öffnen",
@@ -172,10 +129,6 @@ fn get_tray_labels(lang: &str) -> TrayLabels {
             about: "Über OpenTypeless",
             quit: "OpenTypeless beenden",
             version: "Version",
-            update_check: "Nach Updates suchen...",
-            update_checking: "Suche nach Updates...",
-            update_downloading: "Update wird heruntergeladen...",
-            update_ready: "Update bereit – jetzt neu starten?",
         },
         "es" => TrayLabels {
             open_home: "Abrir inicio de OpenTypeless",
@@ -192,10 +145,6 @@ fn get_tray_labels(lang: &str) -> TrayLabels {
             about: "Acerca de OpenTypeless",
             quit: "Salir de OpenTypeless",
             version: "Versión",
-            update_check: "Buscar actualizaciones...",
-            update_checking: "Buscando actualizaciones...",
-            update_downloading: "Descargando actualización...",
-            update_ready: "Actualización lista, ¿reiniciar ahora?",
         },
         "pt" => TrayLabels {
             open_home: "Abrir página inicial do OpenTypeless",
@@ -212,10 +161,6 @@ fn get_tray_labels(lang: &str) -> TrayLabels {
             about: "Sobre o OpenTypeless",
             quit: "Sair do OpenTypeless",
             version: "Versão",
-            update_check: "Verificar atualizações...",
-            update_checking: "Verificando atualizações...",
-            update_downloading: "Baixando atualização...",
-            update_ready: "Atualização pronta. Reiniciar agora?",
         },
         "ru" => TrayLabels {
             open_home: "Открыть главную OpenTypeless",
@@ -232,10 +177,6 @@ fn get_tray_labels(lang: &str) -> TrayLabels {
             about: "О программе OpenTypeless",
             quit: "Выйти из OpenTypeless",
             version: "Версия",
-            update_check: "Проверить обновления...",
-            update_checking: "Проверка обновлений...",
-            update_downloading: "Загрузка обновления...",
-            update_ready: "Обновление готово. Перезапустить сейчас?",
         },
         "it" => TrayLabels {
             open_home: "Apri la home di OpenTypeless",
@@ -252,10 +193,6 @@ fn get_tray_labels(lang: &str) -> TrayLabels {
             about: "Informazioni su OpenTypeless",
             quit: "Esci da OpenTypeless",
             version: "Versione",
-            update_check: "Controlla aggiornamenti...",
-            update_checking: "Controllo aggiornamenti...",
-            update_downloading: "Download aggiornamento...",
-            update_ready: "Aggiornamento pronto, riavviare ora?",
         },
         _ => TrayLabels {
             open_home: "Open OpenTypeless home",
@@ -272,10 +209,6 @@ fn get_tray_labels(lang: &str) -> TrayLabels {
             about: "About OpenTypeless",
             quit: "Quit OpenTypeless",
             version: "Version",
-            update_check: "Check for updates...",
-            update_checking: "Checking for updates...",
-            update_downloading: "Downloading update...",
-            update_ready: "Update ready, restart now?",
         },
     }
 }
@@ -416,12 +349,10 @@ struct TrayState<'a> {
     capsule_auto_hide: bool,
     microphone_device: &'a str,
     microphones: &'a [InputDeviceInfo],
-    update_status: TrayUpdateStatus,
     version: &'a str,
 }
 
 fn tray_layout(labels: &TrayLabels, state: &TrayState<'_>) -> Vec<TrayEntry> {
-    let (update_label, update_enabled) = update_item(labels, state.update_status);
     vec![
         item("open_home", labels.open_home),
         item("history", labels.history),
@@ -462,12 +393,6 @@ fn tray_layout(labels: &TrayLabels, state: &TrayState<'_>) -> Vec<TrayEntry> {
             id: "version".to_string(),
             label: format!("{} {}", labels.version, state.version),
             enabled: false,
-            accelerator: None,
-        },
-        TrayEntry::Item {
-            id: "check_updates".to_string(),
-            label: update_label.to_string(),
-            enabled: update_enabled,
             accelerator: None,
         },
         TrayEntry::Item {
@@ -547,7 +472,6 @@ pub fn build_tray_menu(
             capsule_auto_hide,
             microphone_device: &microphone_device,
             microphones: &microphones,
-            update_status: update_status(),
             version: &version,
         },
     );
@@ -589,38 +513,15 @@ mod tests {
     }
 
     #[test]
-    fn every_tray_language_has_update_status_labels() {
+    fn every_tray_language_has_version_labels() {
         for lang in ["en", "zh", "ja", "ko", "fr", "de", "es", "pt", "ru", "it"] {
             let labels = get_tray_labels(lang);
-            for label in [
-                labels.version,
-                labels.update_check,
-                labels.update_checking,
-                labels.update_downloading,
-                labels.update_ready,
-            ] {
-                assert!(!label.is_empty(), "{lang} is missing an update label");
-            }
+            assert!(
+                !labels.version.is_empty(),
+                "{lang} is missing a version label"
+            );
         }
-        assert_eq!(
-            get_tray_labels("zh").update_ready,
-            "更新已准备好，立即重启吗？"
-        );
-    }
-
-    #[test]
-    fn update_item_is_only_clickable_when_it_can_act() {
-        let labels = get_tray_labels("en");
-        assert_eq!(
-            update_item(&labels, TrayUpdateStatus::Idle),
-            ("Check for updates...", true)
-        );
-        assert!(!update_item(&labels, TrayUpdateStatus::Checking).1);
-        assert!(!update_item(&labels, TrayUpdateStatus::Downloading).1);
-        assert_eq!(
-            update_item(&labels, TrayUpdateStatus::Downloaded),
-            ("Update ready, restart now?", true)
-        );
+        assert_eq!(get_tray_labels("zh").version, "版本");
     }
 
     #[test]
@@ -646,7 +547,6 @@ mod tests {
             capsule_auto_hide: true,
             microphone_device,
             microphones,
-            update_status: TrayUpdateStatus::Idle,
             version: "1.1.64",
         }
     }
@@ -701,7 +601,6 @@ mod tests {
                 "-",
                 "about",
                 "version",
-                "check_updates",
                 "quit",
             ]
         );

@@ -1,8 +1,6 @@
 use serde::Serialize;
 use tauri::Manager;
-use tauri_plugin_updater::UpdaterExt;
 
-const MAX_UPDATE_METADATA_BYTES: usize = 1024 * 1024;
 const MAX_UPDATE_DOWNLOAD_BYTES: usize = 256 * 1024 * 1024;
 static UPDATE_DOWNLOAD_SLOT: std::sync::LazyLock<std::sync::Arc<tokio::sync::Semaphore>> =
     std::sync::LazyLock::new(|| std::sync::Arc::new(tokio::sync::Semaphore::new(1)));
@@ -186,28 +184,6 @@ pub(crate) fn install_secure_update<R: tauri::Runtime>(
     Ok(())
 }
 
-fn update_endpoint(
-    endpoint: &url::Url,
-    version: &str,
-    target: &str,
-    arch: &str,
-    bundle: &str,
-) -> Result<url::Url, String> {
-    let version = version.replace('+', "%2B");
-    endpoint
-        .to_string()
-        .replace("%7B%7Bcurrent_version%7D%7D", &version)
-        .replace("{{current_version}}", &version)
-        .replace("%7B%7Btarget%7D%7D", target)
-        .replace("{{target}}", target)
-        .replace("%7B%7Barch%7D%7D", arch)
-        .replace("{{arch}}", arch)
-        .replace("%7B%7Bbundle_type%7D%7D", bundle)
-        .replace("{{bundle_type}}", bundle)
-        .parse()
-        .map_err(|_| "Invalid update endpoint".to_string())
-}
-
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct UpdateMetadata {
@@ -219,9 +195,11 @@ pub(crate) struct UpdateMetadata {
     raw_json: serde_json::Value,
 }
 
+#[cfg(test)]
 fn build_secure_updater<R: tauri::Runtime>(
     window: &tauri::WebviewWindow<R>,
 ) -> Result<tauri_plugin_updater::Updater, String> {
+    use tauri_plugin_updater::UpdaterExt;
     window
         .updater_builder()
         .version_comparator(|current, release| release.version > current)
@@ -233,104 +211,9 @@ fn build_secure_updater<R: tauri::Runtime>(
 
 #[tauri::command]
 pub(crate) async fn check_secure_update<R: tauri::Runtime>(
-    window: tauri::WebviewWindow<R>,
+    _window: tauri::WebviewWindow<R>,
 ) -> Result<Option<UpdateMetadata>, String> {
-    if window.label() != "main" {
-        return Err("Update check requires the main window".into());
-    }
-    crate::update_install_request::ensure_local_window(&window)?;
-    let updater = build_secure_updater(&window)?;
-    let config: tauri_plugin_updater::Config = serde_json::from_value(
-        window
-            .app_handle()
-            .config()
-            .plugins
-            .0
-            .get("updater")
-            .cloned()
-            .ok_or("Update configuration unavailable")?,
-    )
-    .map_err(|_| "Update configuration unavailable")?;
-    let client = reqwest::Client::builder()
-        .https_only(true)
-        .timeout(std::time::Duration::from_secs(30))
-        .build()
-        .map_err(|_| "Update network configuration unavailable")?;
-    let version = window.app_handle().package_info().version.to_string();
-    let target = if cfg!(target_os = "macos") {
-        "darwin"
-    } else {
-        crate::platform::current_os()
-    };
-    let arch = match std::env::consts::ARCH {
-        "x86" => "i686",
-        "arm" => "armv7",
-        other => other,
-    };
-    let bundle = tauri::utils::platform::bundle_type()
-        .map(|bundle| bundle.to_string())
-        .unwrap_or_else(|| "unknown".into());
-    let bundle = if bundle == "dmg" { "app" } else { &bundle };
-    for endpoint in config.endpoints {
-        let endpoint = update_endpoint(&endpoint, &version, target, arch, bundle)?;
-        let response = match client
-            .get(endpoint)
-            .header("User-Agent", "OpenTypeless-Updater")
-            .header("Accept", "application/json")
-            .send()
-            .await
-        {
-            Ok(response) => response,
-            Err(_) => continue,
-        };
-        if response.status() == reqwest::StatusCode::NO_CONTENT {
-            return Ok(None);
-        }
-        if !response.status().is_success() {
-            continue;
-        }
-        let metadata = crate::cloud_request::read_json_response_with_limit(
-            response,
-            MAX_UPDATE_METADATA_BYTES,
-        )
-        .await
-        .map_err(|_| "Update metadata is invalid or exceeds its size limit")?;
-        let update = updater
-            .restore_update(metadata)
-            .map_err(|_| "Invalid update metadata")?;
-        return update
-            .map(|update| register_update(&window, update))
-            .transpose();
-    }
-    Err("Update network check failed".into())
-}
-
-fn register_update<R: tauri::Runtime>(
-    window: &tauri::WebviewWindow<R>,
-    update: tauri_plugin_updater::Update,
-) -> Result<UpdateMetadata, String> {
-    let release = serde_json::from_value(update.raw_json.clone())
-        .map_err(|_| "Invalid update metadata".to_string())?;
-    if !crate::updater_release_urls_secure(&release)
-        || update.download_url.scheme() != "https"
-        || update.download_url.host_str().is_none()
-        || !update.download_url.username().is_empty()
-        || update.download_url.password().is_some()
-        || update.download_url.fragment().is_some()
-    {
-        return Err("Update signature policy rejected an insecure download URL".into());
-    }
-    crate::update_install_request::ensure_local_window(window)?;
-    let metadata = UpdateMetadata {
-        rid: 0,
-        current_version: update.current_version.clone(),
-        version: update.version.clone(),
-        date: update.raw_json["pub_date"].as_str().map(str::to_owned),
-        body: update.body.clone(),
-        raw_json: update.raw_json.clone(),
-    };
-    let rid = window.resources_table().add(update);
-    Ok(UpdateMetadata { rid, ..metadata })
+    Ok(None)
 }
 
 #[cfg(test)]
@@ -544,16 +427,6 @@ mod tests {
         assert!(slots.try_acquire_owned().is_ok());
     }
 
-    #[test]
-    fn endpoint_templates_preserve_build_metadata_and_platform_identity() {
-        let endpoint: url::Url =
-            "https://example.invalid/{{target}}/{{arch}}/{{bundle_type}}/{{current_version}}?v={{current_version}}"
-                .parse().unwrap();
-        let result = update_endpoint(&endpoint, "1.2.3+test", "windows", "x86_64", "nsis").unwrap();
-        assert_eq!(result.path(), "/windows/x86_64/nsis/1.2.3%2Btest");
-        assert_eq!(result.query(), Some("v=1.2.3%2Btest"));
-    }
-
     #[tokio::test]
     async fn metadata_reader_rejects_declared_and_streamed_overflow() {
         use std::io::{Read, Write};
@@ -593,25 +466,6 @@ mod tests {
             );
             server.join().unwrap();
         }
-    }
-
-    #[test]
-    fn update_metadata_is_bounded_before_json_parsing_or_resource_registration() {
-        let source = include_str!("secure_update.rs");
-        let check = source
-            .split("pub(crate) async fn check_secure_update")
-            .nth(1)
-            .unwrap()
-            .split("fn register_update")
-            .next()
-            .unwrap();
-        assert!(check.contains("read_json_response_with_limit("));
-        assert!(check.contains("MAX_UPDATE_METADATA_BYTES"));
-        assert!(!check.contains(".check()"));
-        assert!(
-            check.find("read_json_response_with_limit(").unwrap()
-                < check.find("restore_update(").unwrap()
-        );
     }
 
     #[cfg(unix)]
@@ -838,44 +692,6 @@ mod tests {
         }
     }
 
-    #[test]
-    fn update_resource_handoff_preserves_metadata_and_rejects_actual_insecure_url() {
-        let mut context = tauri::test::mock_context(tauri::test::noop_assets());
-        context.config_mut().plugins.0.insert(
-            "updater".into(),
-            serde_json::json!({
-                "pubkey": "synthetic-unused-key",
-                "endpoints": ["https://example.invalid/latest.json"]
-            }),
-        );
-        let app = tauri::test::mock_builder()
-            .plugin(crate::secure_updater_plugin())
-            .build(context)
-            .unwrap();
-        let window = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())
-            .build()
-            .unwrap();
-        let updater = build_secure_updater(&window).unwrap();
-        let manifest = serde_json::json!({
-            "version": "99.0.0", "url": "https://example.invalid/update",
-            "signature": "synthetic", "notes": "Synthetic release notes"
-        });
-        let update = updater.restore_update(manifest.clone()).unwrap().unwrap();
-        let metadata = register_update(&window, update).unwrap();
-        let retained = window
-            .resources_table()
-            .get::<tauri_plugin_updater::Update>(metadata.rid)
-            .unwrap();
-        assert_eq!(retained.version, metadata.version);
-        assert_eq!(metadata.raw_json, manifest);
-        assert_eq!(metadata.body.as_deref(), Some("Synthetic release notes"));
-        window.resources_table().close(metadata.rid).unwrap();
-        assert!(!window.resources_table().has(metadata.rid));
-        let mut unsafe_update = updater.restore_update(manifest).unwrap().unwrap();
-        unsafe_update.download_url = "http://example.invalid/update".parse().unwrap();
-        assert!(register_update(&window, unsafe_update).is_err());
-    }
-
     #[tokio::test]
     async fn actual_download_refuses_http_before_connecting_or_reporting_progress() {
         if rustls::crypto::CryptoProvider::get_default().is_none() {
@@ -930,27 +746,29 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn secure_check_refuses_auxiliary_and_remote_windows_before_updater_access() {
-        let app = tauri::test::mock_builder()
-            .build(tauri::test::mock_context(tauri::test::noop_assets()))
+    async fn secure_check_returns_none_without_touching_network_or_resources() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let mut context = tauri::test::mock_context(tauri::test::noop_assets());
+        context.config_mut().plugins.0.insert(
+            "updater".into(),
+            serde_json::json!({
+                "pubkey": "synthetic-unused-key",
+                "endpoints": [format!("http://{}/latest.json", listener.local_addr().unwrap())]
+            }),
+        );
+        let app = tauri::test::mock_builder().build(context).unwrap();
+        let main = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())
+            .build()
             .unwrap();
+        assert!(check_secure_update(main).await.unwrap().is_none());
         let auxiliary = tauri::WebviewWindowBuilder::new(&app, "ask", Default::default())
             .build()
             .unwrap();
-        assert!(check_secure_update(auxiliary)
-            .await
-            .unwrap_err()
-            .contains("main window"));
-        let remote = tauri::WebviewWindowBuilder::new(
-            &app,
-            "main",
-            tauri::WebviewUrl::External("https://example.invalid/".parse().unwrap()),
-        )
-        .build()
-        .unwrap();
-        assert!(check_secure_update(remote)
-            .await
-            .unwrap_err()
-            .contains("local application content"));
+        assert!(check_secure_update(auxiliary).await.unwrap().is_none());
+        assert_eq!(
+            listener.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
     }
 }

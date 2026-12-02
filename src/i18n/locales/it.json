@@ -811,7 +811,6 @@
     "muteBackgroundAudio": "Silenzia altri audio durante la dettatura",
     "aboutPage": {
       "version": "Versione",
-      "checkUpdates": "Controlla aggiornamenti",
       "privacy": "Informativa sulla privacy",
       "terms": "Termini di servizio",
       "sourceCode": "Codice sorgente",
@@ -1299,39 +1298,6 @@
     "unexpectedError": "Si è verificato un errore imprevisto.",
     "reload": "Ricarica"
   },
-  "updates": {
-    "availableTitle": "Aggiornamento disponibile",
-    "availableBody": "La versione {{version}} è pronta per l'installazione.",
-    "install": "Installa aggiornamento",
-    "installing": "Installazione...",
-    "dismiss": "Chiudi",
-    "error": "Aggiornamento non riuscito. Scarica l'ultima versione dal sito web.",
-    "check": {
-      "titleChecking": "Aggiorna {{app}}",
-      "titleAvailable": "Aggiornamento disponibile",
-      "titleDownloaded": "Aggiornamento scaricato",
-      "titleError": "Impossibile controllare gli aggiornamenti",
-      "titleUpToDate": "Sei aggiornato!",
-      "checkingText": "Controllo degli aggiornamenti...",
-      "downloadingText": "{{app}} {{latest}} è ora disponibile. Stai usando la versione {{current}}",
-      "downloadedText": "Riavvia ora per provare le funzionalità e i miglioramenti più recenti.",
-      "upToDateText": "{{app}} {{current}} è attualmente la versione più recente.",
-      "restart": "Riavvia",
-      "gotIt": "Ho capito",
-      "errors": {
-        "readOnlyTitle": "L'app è installata in una cartella di sola lettura e non può essere aggiornata.",
-        "readOnlyFix": "Per risolvere il problema:",
-        "readOnlyStep1": "1. Sposta l'app nella cartella Applicazioni",
-        "readOnlyStep2": "2. Su macOS Sierra o versioni successive, sposta l'app fuori dalla cartella Download",
-        "readOnlyStep3": "3. Riprova l'aggiornamento dopo aver spostato l'app",
-        "development": "Gli aggiornamenti automatici non sono disponibili in modalità sviluppo. Scarica manualmente la versione più recente.",
-        "network": "Impossibile raggiungere il server degli aggiornamenti. Controlla la connessione e riprova.",
-        "codeSigning": "Impossibile verificare la versione attuale dell'app. Scarica la versione più recente dal nostro sito ufficiale.",
-        "downloadLabel": "Scarica dal sito: ",
-        "other": "Impossibile completare l’aggiornamento. Riprova."
-      }
-    }
-  },
   "common": {
     "save": "Salva",
     "close": "Chiudi",
@@ -1543,6 +1509,7 @@
     "hint": "Parla per provare. Se la barra non si muove, prova un altro microfono.",
     "busy": "Termina l'operazione vocale prima di provare il microfono.",
     "previewError": "Impossibile provare il microfono. Controlla i permessi e aggiorna.",
+    "previewExpired": "La prova del microfono è terminata. Fai clic su Aggiorna per riprovare.",
     "loading": "Ricerca dei microfoni…",
     "empty": "Nessun microfono rilevato.",
     "loadError": "Impossibile caricare i microfoni. Aggiorna per riprovare."

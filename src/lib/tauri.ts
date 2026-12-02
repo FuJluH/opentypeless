@@ -829,16 +829,6 @@ export async function exportHistoryAudio(id: number): Promise<string> {
   return invoke('export_history_audio', { id })
 }
 
-export type TrayUpdateStatus = 'idle' | 'checking' | 'downloading' | 'downloaded'
-
-export async function setTrayUpdateStatus(status: TrayUpdateStatus): Promise<void> {
-  return invoke('set_tray_update_status', { status })
-}
-
-export async function isDevelopmentBuild(): Promise<boolean> {
-  return invoke('is_development_build')
-}
-
 export async function copyPngToClipboard(png: Uint8Array): Promise<void> {
   return invoke('copy_png_to_clipboard', png)
 }

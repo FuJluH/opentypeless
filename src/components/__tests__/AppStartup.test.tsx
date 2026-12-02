@@ -14,7 +14,6 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn() }))
 
 vi.mock('../../hooks/useTauriEvents', () => ({ useTauriEvents: () => {} }))
 vi.mock('../../hooks/useCapsulePractice', () => ({ useCapsulePractice: () => {} }))
-vi.mock('../../hooks/useUpdateEvents', () => ({ useMainUpdateEvents: () => {} }))
 vi.mock('../../hooks/useInteractionSounds', () => ({ useInteractionSounds: () => {} }))
 vi.mock('../../lib/deep-link', () => ({ initDeepLinkListener: vi.fn(() => vi.fn()) }))
 vi.mock('../../lib/router', () => ({
@@ -45,7 +44,6 @@ vi.mock('../../components/AccountPage', () => ({ AccountPage: () => null }))
 vi.mock('../../components/AskPanel', () => ({ AskPanel: () => null }))
 vi.mock('../../components/Capsule', () => ({ Capsule: () => null }))
 vi.mock('../../components/Toast', () => ({ ToastContainer: () => null }))
-vi.mock('../../components/UpdatePrompt', () => ({ UpdatePrompt: () => null }))
 vi.mock('../../lib/tauri', () => ({
   loadOnboardingCompleted: vi.fn(),
   getConfig: vi.fn(),
@@ -557,8 +555,45 @@ describe('main startup persisted configuration', () => {
     vi.mocked(getConfig).mockRejectedValue(new Error('Synthetic unreadable settings'))
     render(<App />)
     await screen.findByRole('button', { name: i18n.t('common.retry') })
+    expect(getConfig).toHaveBeenCalledTimes(2)
     expect(screen.queryByText('onboarding content')).not.toBeInTheDocument()
     expect(useAppStore.getState().savedConfig).toBeNull()
+  })
+
+  it('retries a transient startup data failure without reinitializing auth or deep links', async () => {
+    vi.mocked(loadOnboardingCompleted).mockResolvedValue(true)
+    vi.mocked(getHistory).mockRejectedValueOnce(new Error('Synthetic private history detail'))
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      render(<App />)
+      expect(await screen.findByText('home content')).toBeInTheDocument()
+      expect(getHistory).toHaveBeenCalledTimes(2)
+      expect(authStartup.initialize).toHaveBeenCalledOnce()
+      expect(initDeepLinkListener).toHaveBeenCalledOnce()
+      expect(log).toHaveBeenCalledWith(
+        'Failed to load initial data:',
+        new Error('Failed to read history'),
+      )
+    } finally {
+      log.mockRestore()
+    }
+  })
+
+  it('rebuilds a failed startup configuration handshake and disposes the old listener', async () => {
+    vi.mocked(loadOnboardingCompleted).mockResolvedValue(false)
+    vi.mocked(getConfig).mockRejectedValueOnce(new Error('Synthetic config read failure'))
+    const release = vi.fn()
+    vi.mocked(listen).mockResolvedValueOnce(release)
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      render(<App />)
+      expect(await screen.findByText('onboarding content')).toBeInTheDocument()
+      expect(getConfig).toHaveBeenCalledTimes(2)
+      expect(release).toHaveBeenCalledOnce()
+      expect(log).toHaveBeenCalledWith('Configuration synchronization failed: read')
+    } finally {
+      log.mockRestore()
+    }
   })
 
   it('continues loading collections for a completed setup', async () => {

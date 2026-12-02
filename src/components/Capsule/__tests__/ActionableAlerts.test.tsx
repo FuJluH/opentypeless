@@ -18,9 +18,6 @@ vi.mock('../../../hooks/useCapsuleResize', () => ({
 vi.mock('../../../hooks/useCapsuleClickThrough', () => ({
   useCapsuleClickThrough: vi.fn(),
 }))
-vi.mock('../../../hooks/useUpdateEvents', () => ({
-  useCapsuleUpdateNotice: vi.fn(),
-}))
 vi.mock('../../../hooks/useSceneShortcutNotice', () => ({
   useSceneShortcutNotice: vi.fn(),
 }))

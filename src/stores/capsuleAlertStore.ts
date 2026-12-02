@@ -20,7 +20,6 @@ export type CapsuleAlertKind =
   | 'last_minute'
   | 'input_duration_exceeded'
   | 'selected_text_tip'
-  | 'update_available'
   | 'dictionary_auto_added'
   | 'dictionary_word_removed'
 
@@ -56,7 +55,6 @@ export const ALERT_DURATION_MS: Record<CapsuleAlertKind, number | null> = {
   last_minute: 5000,
   input_duration_exceeded: 5000,
   selected_text_tip: 5000,
-  update_available: null,
   dictionary_auto_added: 5000,
   dictionary_word_removed: 2000,
 }

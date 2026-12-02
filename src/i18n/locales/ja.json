@@ -811,7 +811,6 @@
     "muteBackgroundAudio": "音声入力中は他の音声をミュート",
     "aboutPage": {
       "version": "バージョン",
-      "checkUpdates": "アップデートを確認",
       "privacy": "プライバシーポリシー",
       "terms": "利用規約",
       "sourceCode": "ソースコード",
@@ -1299,39 +1298,6 @@
     "unexpectedError": "予期しないエラーが発生しました。",
     "reload": "再読み込み"
   },
-  "updates": {
-    "availableTitle": "アップデートがあります",
-    "availableBody": "バージョン {{version}} をインストールできます。",
-    "install": "アップデートをインストール",
-    "installing": "インストール中...",
-    "dismiss": "閉じる",
-    "error": "アップデートに失敗しました。Web サイトから最新バージョンをダウンロードしてください。",
-    "check": {
-      "titleChecking": "{{app}} をアップデート",
-      "titleAvailable": "アップデートがあります",
-      "titleDownloaded": "アップデートをダウンロードしました",
-      "titleError": "アップデートを確認できません",
-      "titleUpToDate": "最新バージョンです！",
-      "checkingText": "アップデートを確認しています...",
-      "downloadingText": "{{app}} {{latest}} が利用可能です。現在のバージョンは {{current}} です",
-      "downloadedText": "今すぐ再起動して、最新の機能と改善をお試しください。",
-      "upToDateText": "{{app}} {{current}} は現在の最新バージョンです。",
-      "restart": "再起動",
-      "gotIt": "OK",
-      "errors": {
-        "readOnlyTitle": "アプリが読み取り専用のディレクトリにインストールされているため、アップデートできません。",
-        "readOnlyFix": "この問題を解決するには：",
-        "readOnlyStep1": "1. アプリを「アプリケーション」フォルダに移動してください",
-        "readOnlyStep2": "2. macOS Sierra 以降をお使いの場合は、アプリを「ダウンロード」フォルダの外に移動してください",
-        "readOnlyStep3": "3. アプリを移動した後、もう一度アップデートしてください",
-        "development": "開発モードでは自動アップデートできません。最新バージョンを手動でダウンロードしてください。",
-        "network": "アップデートサーバーに接続できませんでした。接続を確認して、もう一度お試しください。",
-        "codeSigning": "現在のアプリのバージョンを確認できませんでした。公式サイトから最新バージョンをダウンロードしてください。",
-        "downloadLabel": "Web サイトからダウンロード： ",
-        "other": "更新を完了できませんでした。もう一度お試しください。"
-      }
-    }
-  },
   "common": {
     "save": "保存",
     "close": "閉じる",
@@ -1543,6 +1509,7 @@
     "hint": "話してテストしてください。バーが動かなければ別のマイクを試してください。",
     "busy": "マイクをテストする前に現在の音声操作を終了してください。",
     "previewError": "マイクをプレビューできません。権限を確認して更新してください。",
+    "previewExpired": "マイクのプレビューが終了しました。更新をクリックして、もう一度お試しください。",
     "loading": "マイクを検索中…",
     "empty": "マイクが検出されませんでした。",
     "loadError": "マイクを読み込めません。更新して再試行してください。"

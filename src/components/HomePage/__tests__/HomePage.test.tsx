@@ -53,16 +53,6 @@ vi.mock('../../../hooks/useAppVersion', () => ({
   useAppVersion: () => '1.1.64',
 }))
 
-vi.mock('../../Settings/CheckUpdateDialog', () => ({
-  CheckUpdateDialog: ({ onClose }: { onClose: () => void }) => (
-    <div role="dialog" aria-label="Update check">
-      <button type="button" onClick={onClose}>
-        Close update check
-      </button>
-    </div>
-  ),
-}))
-
 vi.mock('../../../lib/tauri', () => ({
   getUsageStats: vi.fn().mockResolvedValue(null),
   pauseHotkey: vi.fn().mockResolvedValue(undefined),
@@ -114,7 +104,7 @@ describe('HomePage shortcuts card', () => {
     expect(container.querySelector('[data-home-scroll] > div')).toHaveClass('pb-[140px]')
   })
 
-  it('keeps repository and update actions outside the scrolling home content', () => {
+  it('keeps the repository action outside the scrolling home content', () => {
     const { container } = render(<HomePage />)
     const footer = container.querySelector('[data-home-footer]')
     const content = container.querySelector('[data-home-scroll]')
@@ -122,9 +112,6 @@ describe('HomePage shortcuts card', () => {
     expect(content).not.toBeNull()
     expect(content?.contains(footer)).toBe(false)
     expect(footer).toContainElement(screen.getByRole('button', { name: 'home.starOnGitHub' }))
-    expect(footer).toContainElement(
-      screen.getByRole('button', { name: 'settings.aboutPage.checkUpdates' }),
-    )
     expect(footer?.querySelector('.home-star-mark')).toBeNull()
   })
   it('exposes the existing microphone, trigger and output controls in current configuration', () => {
@@ -133,14 +120,9 @@ describe('HomePage shortcuts card', () => {
     expect(screen.getByRole('combobox', { name: 'generalPane.triggerMode' })).toBeInTheDocument()
     expect(screen.getByRole('combobox', { name: 'generalPane.outputMode' })).toBeInTheDocument()
   })
-  it('shows the version and opens the shared update dialog from the home footer', () => {
+  it('shows the current version in the home footer', () => {
     render(<HomePage />)
     expect(screen.getByText('v1.1.64')).toBeInTheDocument()
-    expect(screen.queryByRole('dialog', { name: 'Update check' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'settings.aboutPage.checkUpdates' }))
-    expect(screen.getByRole('dialog', { name: 'Update check' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Close update check' }))
-    expect(screen.queryByRole('dialog', { name: 'Update check' })).toBeNull()
   })
   it('links both current providers to Models and exposes the repository Star entry', async () => {
     render(<HomePage />)

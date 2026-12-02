@@ -811,7 +811,6 @@
     "muteBackgroundAudio": "Couper les autres sons pendant la dictée",
     "aboutPage": {
       "version": "Version",
-      "checkUpdates": "Rechercher des mises à jour",
       "privacy": "Politique de confidentialité",
       "terms": "Conditions d'utilisation",
       "sourceCode": "Code source",
@@ -1299,39 +1298,6 @@
     "unexpectedError": "Une erreur inattendue s'est produite.",
     "reload": "Recharger"
   },
-  "updates": {
-    "availableTitle": "Mise à jour disponible",
-    "availableBody": "La version {{version}} est prête à être installée.",
-    "install": "Installer la mise à jour",
-    "installing": "Installation...",
-    "dismiss": "Fermer",
-    "error": "La mise à jour a échoué. Téléchargez la dernière version depuis le site web.",
-    "check": {
-      "titleChecking": "Mettre à jour {{app}}",
-      "titleAvailable": "Mise à jour disponible",
-      "titleDownloaded": "Mise à jour téléchargée",
-      "titleError": "Impossible de rechercher des mises à jour",
-      "titleUpToDate": "Vous êtes à jour !",
-      "checkingText": "Recherche de mises à jour...",
-      "downloadingText": "{{app}} {{latest}} est disponible. Vous utilisez actuellement la version {{current}}",
-      "downloadedText": "Redémarrez maintenant pour profiter des dernières fonctionnalités et améliorations.",
-      "upToDateText": "{{app}} {{current}} est actuellement la version la plus récente.",
-      "restart": "Redémarrer",
-      "gotIt": "Compris",
-      "errors": {
-        "readOnlyTitle": "L'application est installée dans un dossier en lecture seule et ne peut pas être mise à jour.",
-        "readOnlyFix": "Pour résoudre ce problème :",
-        "readOnlyStep1": "1. Déplacez l'application dans votre dossier Applications",
-        "readOnlyStep2": "2. Sous macOS Sierra ou version ultérieure, sortez l'application du dossier Téléchargements",
-        "readOnlyStep3": "3. Réessayez la mise à jour après avoir déplacé l'application",
-        "development": "Les mises à jour automatiques sont impossibles en mode développement. Veuillez télécharger la dernière version manuellement.",
-        "network": "Impossible de joindre le serveur de mise à jour. Vérifiez votre connexion et réessayez.",
-        "codeSigning": "Impossible de vérifier la version actuelle de l'application. Veuillez télécharger la dernière version sur notre site officiel.",
-        "downloadLabel": "Télécharger depuis le site : ",
-        "other": "La mise à jour n’a pas pu être terminée. Réessayez."
-      }
-    }
-  },
   "common": {
     "save": "Enregistrer",
     "close": "Fermer",
@@ -1543,6 +1509,7 @@
     "hint": "Parlez pour tester. Si la barre ne bouge pas, essayez un autre microphone.",
     "busy": "Terminez l'opération vocale avant de tester le microphone.",
     "previewError": "Test du microphone impossible. Vérifiez les autorisations, puis actualisez.",
+    "previewExpired": "Le test du microphone est terminé. Cliquez sur Actualiser pour le relancer.",
     "loading": "Recherche de microphones…",
     "empty": "Aucun microphone détecté.",
     "loadError": "Chargement impossible. Actualisez pour réessayer."

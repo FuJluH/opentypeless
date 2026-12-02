@@ -4,7 +4,6 @@ import i18n from './i18n'
 import { useTauriEvents } from './hooks/useTauriEvents'
 import { useConfigSync } from './hooks/useConfigSync'
 import { useHistorySyncScheduler } from './hooks/useHistorySyncScheduler'
-import { useMainUpdateEvents } from './hooks/useUpdateEvents'
 import { useInteractionSounds } from './hooks/useInteractionSounds'
 import { useTheme } from './hooks/useTheme'
 import { useAppStore } from './stores/appStore'
@@ -32,7 +31,6 @@ import { UpgradePage } from './components/UpgradePage'
 import { AccountPage } from './components/AccountPage'
 import { AskPanel } from './components/AskPanel'
 import { ToastContainer } from './components/Toast'
-import { UpdatePrompt } from './components/UpdatePrompt'
 import { useCapsulePractice } from './hooks/useCapsulePractice'
 
 function CapsuleApp() {
@@ -60,12 +58,21 @@ function AskApp() {
   )
 }
 
+async function readStartupData<T>(name: string, read: () => Promise<T>): Promise<T> {
+  try {
+    return await read()
+  } catch {
+    throw new Error(`Failed to read ${name}`)
+  }
+}
+
 function MainApp() {
   const { t } = useTranslation()
-  const configSyncStatus = useConfigSync()
+  const [startupAttempt, setStartupAttempt] = useState(0)
+  const [startupComplete, setStartupComplete] = useState(false)
+  const configSyncStatus = useConfigSync(startupAttempt)
   useHistorySyncScheduler()
   useTauriEvents({ legacyConfigEvents: false })
-  useMainUpdateEvents()
   useTheme()
 
   const onboardingCompleted = useAppStore((s) => s.onboardingCompleted)
@@ -82,7 +89,7 @@ function MainApp() {
 
   useEffect(() => {
     let active = true
-    loadOnboardingCompleted()
+    readStartupData('onboarding status', loadOnboardingCompleted)
       .then(async (done) => {
         if (!active) return
         setOnboardingCompleted(done)
@@ -95,11 +102,11 @@ function MainApp() {
               platformCapabilities,
               hotkeyRegistrationError,
             ] = await Promise.all([
-              getHistory(200, 0),
-              getDictionary(),
-              getCorrectionRules(),
-              getPlatformCapabilities(),
-              getHotkeyRegistrationError(),
+              readStartupData('history', () => getHistory(200, 0)),
+              readStartupData('dictionary', getDictionary),
+              readStartupData('correction rules', getCorrectionRules),
+              readStartupData('platform capabilities', getPlatformCapabilities),
+              readStartupData('hotkey registration status', getHotkeyRegistrationError),
             ])
             if (!active) return
             setHistory(history)
@@ -109,9 +116,13 @@ function MainApp() {
             setHotkeyRegistrationError(hotkeyRegistrationError)
             // Check macOS Accessibility permission
             if (navigator.platform.toUpperCase().indexOf('MAC') >= 0) {
-              checkAccessibilityPermission().then((trusted) => {
-                if (active) setAccessibilityTrusted(trusted)
-              })
+              void checkAccessibilityPermission()
+                .then((trusted) => {
+                  if (active) setAccessibilityTrusted(trusted)
+                })
+                .catch(() => {
+                  if (active) console.warn('Failed to read accessibility permission')
+                })
             }
           } catch (e) {
             if (!active) return
@@ -121,22 +132,17 @@ function MainApp() {
         }
         if (active) setLoaded(true)
       })
-      .catch(() => {
+      .catch((error) => {
         if (!active) return
+        console.error('Failed to load onboarding status:', error)
         setLoadError(true)
         setLoaded(true)
       })
-
-    // Initialize auth session (non-blocking)
-    useAuthStore.getState().initialize()
-
-    // Initialize deep-link listener
-    const stopDeepLinkListener = initDeepLinkListener()
     return () => {
       active = false
-      stopDeepLinkListener()
     }
   }, [
+    startupAttempt,
     setOnboardingCompleted,
     setHistory,
     setDictionary,
@@ -145,6 +151,29 @@ function MainApp() {
     setPlatformCapabilities,
     setHotkeyRegistrationError,
   ])
+
+  useEffect(() => {
+    void useAuthStore.getState().initialize()
+    return initDeepLinkListener()
+  }, [])
+
+  const startupFailed = loadError || configSyncStatus === 'error'
+  const retryingStartup =
+    loaded &&
+    configSyncStatus !== 'loading' &&
+    startupFailed &&
+    !startupComplete &&
+    startupAttempt === 0
+  useEffect(() => {
+    if (loaded && configSyncStatus === 'ready' && !startupFailed) setStartupComplete(true)
+    if (!retryingStartup) return
+    const timer = window.setTimeout(() => {
+      setLoaded(false)
+      setLoadError(false)
+      setStartupAttempt(1)
+    }, 150)
+    return () => window.clearTimeout(timer)
+  }, [configSyncStatus, loaded, retryingStartup, startupFailed])
 
   const user = useAuthStore((s) => s.user)
   const authLoading = useAuthStore((s) => s.loading)
@@ -181,13 +210,13 @@ function MainApp() {
     }
   }, [hasPendingCheckout, loaded, route, user])
 
-  if (!loaded || configSyncStatus === 'loading')
+  if (!loaded || configSyncStatus === 'loading' || retryingStartup)
     return (
       <div className="flex items-center justify-center h-screen">
         <span className="text-text-tertiary text-[13px]">{i18n.t('common.loading')}</span>
       </div>
     )
-  if (loadError || configSyncStatus === 'error')
+  if (startupFailed)
     return (
       <div className="flex flex-col items-center justify-center h-screen gap-3">
         <span className="text-error text-[13px]">{i18n.t('common.loadFailed')}</span>
@@ -219,7 +248,6 @@ function MainApp() {
           </div>
         </ModalFrame>
       )}
-      <UpdatePrompt />
       <ToastContainer />
     </MainLayout>
   )

@@ -811,7 +811,6 @@
     "muteBackgroundAudio": "Andere Audioquellen beim Diktieren stummschalten",
     "aboutPage": {
       "version": "Version",
-      "checkUpdates": "Nach Updates suchen",
       "privacy": "Datenschutzerklärung",
       "terms": "Nutzungsbedingungen",
       "sourceCode": "Quellcode",
@@ -1299,39 +1298,6 @@
     "unexpectedError": "Ein unerwarteter Fehler ist aufgetreten.",
     "reload": "Neu laden"
   },
-  "updates": {
-    "availableTitle": "Aktualisierung verfügbar",
-    "availableBody": "Version {{version}} kann installiert werden.",
-    "install": "Update installieren",
-    "installing": "Wird installiert...",
-    "dismiss": "Schließen",
-    "error": "Update fehlgeschlagen. Bitte lade die neueste Version von der Website herunter.",
-    "check": {
-      "titleChecking": "{{app}} aktualisieren",
-      "titleAvailable": "Update verfügbar",
-      "titleDownloaded": "Update heruntergeladen",
-      "titleError": "Updates können nicht geprüft werden",
-      "titleUpToDate": "Du bist auf dem neuesten Stand!",
-      "checkingText": "Suche nach Updates...",
-      "downloadingText": "{{app}} {{latest}} ist jetzt verfügbar. Du verwendest derzeit {{current}}",
-      "downloadedText": "Starte jetzt neu, um die neuesten Funktionen und Verbesserungen zu nutzen.",
-      "upToDateText": "{{app}} {{current}} ist derzeit die neueste verfügbare Version.",
-      "restart": "Neu starten",
-      "gotIt": "Verstanden",
-      "errors": {
-        "readOnlyTitle": "Die App ist in einem schreibgeschützten Verzeichnis installiert und kann nicht aktualisiert werden.",
-        "readOnlyFix": "So behebst du das Problem:",
-        "readOnlyStep1": "1. Verschiebe die App in deinen Programme-Ordner",
-        "readOnlyStep2": "2. Unter macOS Sierra oder neuer verschiebe die App aus dem Downloads-Ordner",
-        "readOnlyStep3": "3. Versuche das Update nach dem Verschieben erneut",
-        "development": "Automatische Updates sind im Entwicklungsmodus nicht möglich. Bitte lade die neueste Version manuell herunter.",
-        "network": "Der Update-Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
-        "codeSigning": "Die aktuelle App-Version konnte nicht verifiziert werden. Bitte lade die neueste Version von unserer offiziellen Website herunter.",
-        "downloadLabel": "Von der Website herunterladen: ",
-        "other": "Das Update konnte nicht abgeschlossen werden. Versuchen Sie es erneut."
-      }
-    }
-  },
   "common": {
     "save": "Speichern",
     "close": "Schließen",
@@ -1543,6 +1509,7 @@
     "hint": "Sprich zum Testen. Bewegt sich der Balken nicht, versuche ein anderes Mikrofon.",
     "busy": "Beende die aktuelle Sprachoperation vor dem Mikrofontest.",
     "previewError": "Mikrofontest nicht möglich. Prüfe die Berechtigungen und aktualisiere.",
+    "previewExpired": "Die Mikrofonvorschau ist beendet. Klicke auf Aktualisieren, um erneut zu testen.",
     "loading": "Mikrofone werden gesucht…",
     "empty": "Kein Mikrofon erkannt.",
     "loadError": "Mikrofone konnten nicht geladen werden. Bitte aktualisieren."

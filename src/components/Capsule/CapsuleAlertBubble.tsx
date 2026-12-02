@@ -16,7 +16,6 @@ import { Keycaps } from '../shared/Keycaps'
 import { BrandMark } from '../MainLayout/BrandMark'
 import { useAppStore } from '../../stores/appStore'
 import { emit } from '@tauri-apps/api/event'
-import { invoke } from '@tauri-apps/api/core'
 import { AskModeHint } from './AskModeHint'
 import { TranslateTargetChip } from './TranslateTargetChip'
 import { openCapsuleSettings } from '../../lib/capsuleNavigation'
@@ -85,9 +84,6 @@ export function CapsuleAlertBubble() {
       {alert.kind === 'translating_to' && <TranslateTargetChip />}
       {alert.kind === 'retry_copied' && <SimpleAlert textKey="capsule.alerts.retryCopied" />}
       {alert.kind === 'clipboard_copied' && <SimpleAlert textKey="capsule.alerts.copied" />}
-      {alert.kind === 'update_available' && (
-        <UpdateAvailable onClose={() => dismiss('update_available')} />
-      )}
       {alert.kind === 'dictionary_auto_added' && (
         <DictionaryAutoAdded
           key={alert.id}
@@ -273,43 +269,6 @@ function DictionaryAutoAdded({
           {t('capsule.alerts.undo')}
         </button>
       )}
-    </div>
-  )
-}
-
-/** A background download finished; the main window owns the package, so ask it to install. */
-function UpdateAvailable({ onClose }: { onClose: () => void }) {
-  const { t } = useTranslation()
-  const restart = () => {
-    invoke('request_update_install').catch((error) =>
-      console.error('Failed to request update install:', error),
-    )
-    onClose()
-  }
-  return (
-    <div className="capsule-alert relative flex min-w-[320px] max-w-[360px] flex-col items-center gap-2 p-4 text-center">
-      <button
-        type="button"
-        aria-label={t('common.close')}
-        onClick={onClose}
-        className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full border-none bg-transparent text-white/60 cursor-pointer hover:bg-white/10 hover:text-white"
-      >
-        <X size={14} />
-      </button>
-      <div className="flex items-center gap-2 text-[14px] font-medium leading-5">
-        <Info size={16} className="shrink-0 text-[#658aff]" />
-        {t('updates.availableTitle')}
-      </div>
-      <p className="m-0 text-[12px] leading-4 text-[#c9c9c9]">
-        {t('updates.check.downloadedText')}
-      </p>
-      <button
-        type="button"
-        onClick={restart}
-        className="mt-1 min-h-8 rounded-full border-none bg-[rgba(119,119,119,0.4)] px-3 text-[12px] text-white cursor-pointer hover:bg-[rgba(119,119,119,0.5)]"
-      >
-        {t('updates.check.restart')}
-      </button>
     </div>
   )
 }

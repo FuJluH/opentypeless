@@ -18,7 +18,6 @@ vi.mock('@tauri-apps/api/event', () => ({
 }))
 vi.mock('../../../hooks/useCapsuleResize', () => ({ useCapsuleResize: vi.fn() }))
 vi.mock('../../../hooks/useCapsuleClickThrough', () => ({ useCapsuleClickThrough: vi.fn() }))
-vi.mock('../../../hooks/useUpdateEvents', () => ({ useCapsuleUpdateNotice: vi.fn() }))
 vi.mock('../../../lib/tauri', () => ({}))
 
 function Harness() {

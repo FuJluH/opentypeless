@@ -811,7 +811,6 @@
     "muteBackgroundAudio": "Silenciar otros sonidos mientras dictas",
     "aboutPage": {
       "version": "Versión",
-      "checkUpdates": "Buscar actualizaciones",
       "privacy": "Política de privacidad",
       "terms": "Términos del servicio",
       "sourceCode": "Código fuente",
@@ -1299,39 +1298,6 @@
     "unexpectedError": "Ocurrió un error inesperado.",
     "reload": "Recargar"
   },
-  "updates": {
-    "availableTitle": "Actualización disponible",
-    "availableBody": "La versión {{version}} está lista para instalarse.",
-    "install": "Instalar actualización",
-    "installing": "Instalando...",
-    "dismiss": "Descartar",
-    "error": "La actualización falló. Descarga la última versión desde el sitio web.",
-    "check": {
-      "titleChecking": "Actualizar {{app}}",
-      "titleAvailable": "Actualización disponible",
-      "titleDownloaded": "Actualización descargada",
-      "titleError": "No se pueden buscar actualizaciones",
-      "titleUpToDate": "¡Estás al día!",
-      "checkingText": "Buscando actualizaciones...",
-      "downloadingText": "{{app}} {{latest}} ya está disponible. Actualmente usas la versión {{current}}",
-      "downloadedText": "Reinicia ahora para disfrutar de las últimas funciones y mejoras.",
-      "upToDateText": "{{app}} {{current}} es actualmente la versión más reciente.",
-      "restart": "Reiniciar",
-      "gotIt": "Entendido",
-      "errors": {
-        "readOnlyTitle": "La aplicación está instalada en un directorio de solo lectura y no se puede actualizar.",
-        "readOnlyFix": "Para solucionarlo:",
-        "readOnlyStep1": "1. Mueve la aplicación a tu carpeta Aplicaciones",
-        "readOnlyStep2": "2. Si usas macOS Sierra o posterior, saca la aplicación de la carpeta Descargas",
-        "readOnlyStep3": "3. Vuelve a intentar la actualización después de mover la aplicación",
-        "development": "Las actualizaciones automáticas no están disponibles en modo de desarrollo. Descarga la última versión manualmente.",
-        "network": "No pudimos conectar con el servidor de actualizaciones. Comprueba tu conexión e inténtalo de nuevo.",
-        "codeSigning": "No pudimos verificar la versión actual de la aplicación. Descarga la última versión desde nuestro sitio web oficial.",
-        "downloadLabel": "Descargar desde el sitio web: ",
-        "other": "No se pudo completar la actualización. Inténtalo de nuevo."
-      }
-    }
-  },
   "common": {
     "save": "Guardar",
     "close": "Cerrar",
@@ -1543,6 +1509,7 @@
     "hint": "Habla para probar. Si la barra no se mueve, prueba otro micrófono.",
     "busy": "Termina la operación de voz antes de probar el micrófono.",
     "previewError": "No se puede probar el micrófono. Revisa los permisos y actualiza.",
+    "previewExpired": "La prueba del micrófono ha terminado. Haz clic en Actualizar para probarlo de nuevo.",
     "loading": "Buscando micrófonos…",
     "empty": "No se ha detectado ningún micrófono.",
     "loadError": "No se pudieron cargar los micrófonos. Actualiza para reintentar."

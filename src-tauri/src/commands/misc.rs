@@ -1090,13 +1090,10 @@ pub fn refresh_tray_labels(app: tauri::AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub fn set_tray_update_status(app: tauri::AppHandle, status: String) -> Result<(), String> {
-    let status = tray::TrayUpdateStatus::parse(&status)
-        .ok_or_else(|| format!("Unknown update status: {status}"))?;
-    if tray::set_update_status(status) {
-        tray::refresh_tray(&app);
-    }
-    Ok(())
+pub fn set_tray_update_status(_app: tauri::AppHandle, status: String) -> Result<(), String> {
+    tray::TrayUpdateStatus::parse(&status)
+        .map(|_| ())
+        .ok_or_else(|| format!("Unknown update status: {status}"))
 }
 
 /// Debug builds run from `target/`, where the updater cannot replace the app bundle.

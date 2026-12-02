@@ -811,7 +811,6 @@
     "muteBackgroundAudio": "Mute other audio while dictating",
     "aboutPage": {
       "version": "Version",
-      "checkUpdates": "Check for updates",
       "privacy": "Privacy policy",
       "terms": "Terms of service",
       "sourceCode": "Source code",
@@ -1299,39 +1298,6 @@
     "unexpectedError": "An unexpected error occurred.",
     "reload": "Reload"
   },
-  "updates": {
-    "availableTitle": "Update available",
-    "availableBody": "Version {{version}} is ready to install.",
-    "install": "Install update",
-    "installing": "Installing...",
-    "dismiss": "Dismiss",
-    "error": "Update failed. Please download the latest version from the website.",
-    "check": {
-      "titleChecking": "Update {{app}}",
-      "titleAvailable": "Update available",
-      "titleDownloaded": "Update downloaded",
-      "titleError": "Unable to check for updates",
-      "titleUpToDate": "You're up to date!",
-      "checkingText": "Checking for updates...",
-      "downloadingText": "{{app}} {{latest}} is now available. You are currently using {{current}}",
-      "downloadedText": "Restart now to experience the latest features and improvements.",
-      "upToDateText": "{{app}} {{current}} is currently the newest version available.",
-      "restart": "Restart",
-      "gotIt": "Got it",
-      "errors": {
-        "readOnlyTitle": "Your application is currently installed in a read-only directory and cannot be updated.",
-        "readOnlyFix": "To fix this issue:",
-        "readOnlyStep1": "1. Move the application to your Applications folder",
-        "readOnlyStep2": "2. If you're on macOS Sierra or later, move the app out of the Downloads folder",
-        "readOnlyStep3": "3. Try updating again after moving the application",
-        "development": "Automatic updates are not possible in development mode, please download the latest version manually.",
-        "network": "We couldn't reach the update server. Check your connection and try again.",
-        "codeSigning": "We couldn't verify your current app version. Please go to our official website to download the latest version.",
-        "downloadLabel": "Download from website: ",
-        "other": "The update could not be completed. Try again."
-      }
-    }
-  },
   "common": {
     "save": "Save",
     "close": "Close",
@@ -1543,6 +1509,7 @@
     "hint": "Speak to test. If the bar doesn't move, try a different microphone.",
     "busy": "Finish the current voice operation before testing the microphone.",
     "previewError": "Could not preview the microphone. Check permissions, then refresh to try again.",
+    "previewExpired": "Microphone preview ended. Click Refresh to test again.",
     "loading": "Looking for microphones…",
     "empty": "No microphone detected.",
     "loadError": "Could not load microphones. Refresh to try again."

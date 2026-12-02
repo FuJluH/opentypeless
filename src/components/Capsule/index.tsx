@@ -32,7 +32,6 @@ import { useRetryAndCopy } from './useRetryAndCopy'
 import { useCountdownRemainingMs } from './useCountdown'
 import { capsuleSystemSettingsUrl, openCapsuleSettings } from '../../lib/capsuleNavigation'
 import { openUrl } from '@tauri-apps/plugin-opener'
-import { useCapsuleUpdateNotice } from '../../hooks/useUpdateEvents'
 import { useSceneShortcutNotice } from '../../hooks/useSceneShortcutNotice'
 import { disposeCapsuleContextMenu, showCapsuleContextMenu } from '../../lib/capsuleContextMenu'
 
@@ -81,7 +80,6 @@ export function Capsule() {
 
   useCapsuleResize()
   useCapsuleClickThrough(rootRef)
-  useCapsuleUpdateNotice()
   useSceneShortcutNotice()
 
   const hasError = pipelineError !== null

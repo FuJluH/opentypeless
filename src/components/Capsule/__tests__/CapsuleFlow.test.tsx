@@ -75,10 +75,6 @@ vi.mock('@tauri-apps/api/core', () => ({
   invoke: vi.fn().mockResolvedValue(undefined),
 }))
 
-vi.mock('../../../hooks/useUpdateEvents', () => ({
-  useCapsuleUpdateNotice: vi.fn(),
-}))
-
 function shell(container: HTMLElement) {
   return container.querySelector('[data-capsule-view]') as HTMLElement
 }

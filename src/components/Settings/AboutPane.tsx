@@ -1,22 +1,13 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowUpRight } from 'lucide-react'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { APP_LICENSE_URL, APP_REPO_URL } from '../../lib/constants'
 import { useAppVersion } from '../../hooks/useAppVersion'
 import { siteUrl } from '../../lib/siteLinks'
-import { CheckUpdateDialog } from './CheckUpdateDialog'
 
-export function AboutPane({ autoCheck = null }: { autoCheck?: string | null }) {
+export function AboutPane() {
   const { t, i18n } = useTranslation()
-  const [checking, setChecking] = useState(false)
   const version = useAppVersion()
-
-  useEffect(() => {
-    if (!autoCheck) return
-    const timer = window.setTimeout(() => setChecking(true), 1100)
-    return () => window.clearTimeout(timer)
-  }, [autoCheck])
 
   const links = [
     { title: t('settings.aboutPage.privacy'), url: siteUrl('privacy', i18n.language) },
@@ -27,15 +18,7 @@ export function AboutPane({ autoCheck = null }: { autoCheck?: string | null }) {
 
   return (
     <div className="flex flex-col">
-      <AboutRow title={t('settings.aboutPage.version')} description={`v${version}`}>
-        <button
-          type="button"
-          onClick={() => setChecking(true)}
-          className="h-8 cursor-pointer rounded-[20px] border border-border bg-transparent px-3 text-[14px] leading-5 text-text-primary hover:bg-fill-hover"
-        >
-          {t('settings.aboutPage.checkUpdates')}
-        </button>
-      </AboutRow>
+      <AboutRow title={t('settings.aboutPage.version')} description={`v${version}`} />
       {links.map((link) => (
         <button
           key={link.title}
@@ -52,7 +35,6 @@ export function AboutPane({ autoCheck = null }: { autoCheck?: string | null }) {
         </button>
       ))}
       <AboutRow title={t('settings.framework')} description={t('settings.tauriReact')} />
-      {checking ? <CheckUpdateDialog onClose={() => setChecking(false)} /> : null}
     </div>
   )
 }

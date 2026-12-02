@@ -8,7 +8,6 @@ import { buildHeatmap } from '../../lib/heatmap'
 import { APP_REPO_URL, LLM_PROVIDERS, STT_PROVIDERS } from '../../lib/constants'
 import { useRoute } from '../../lib/router'
 import { useAppVersion } from '../../hooks/useAppVersion'
-import { CheckUpdateDialog } from '../Settings/CheckUpdateDialog'
 import { APP_ICON_BY_KEY } from '../../assets/app-icons/manifest'
 import { PageContainer } from '../shared/Page'
 import { ShortcutsCard } from './ShortcutsCard'
@@ -40,7 +39,6 @@ const LEVEL_CLASS = [
 export function HomePage() {
   const { navigate } = useRoute()
   const version = useAppVersion()
-  const [checkingUpdate, setCheckingUpdate] = useState(false)
   const config = useAppStore((s) => s.config)
   const history = useAppStore((s) => s.history)
   const { t } = useTranslation()
@@ -130,19 +128,10 @@ export function HomePage() {
           </button>
           <div className="flex items-center gap-2 rounded-[6px] bg-bg-primary px-1 py-0.5 text-[12px] text-text-tertiary">
             <span>v{version}</span>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={() => setCheckingUpdate(true)}
-              className="cursor-pointer border-none bg-transparent p-0 text-text-secondary hover:text-accent"
-            >
-              {t('settings.aboutPage.checkUpdates')}
-            </button>
           </div>
         </div>
       </footer>
       {sharing ? <ShareInsightsDialog stats={sharing} onClose={() => setSharing(null)} /> : null}
-      {checkingUpdate ? <CheckUpdateDialog onClose={() => setCheckingUpdate(false)} /> : null}
     </div>
   )
 }

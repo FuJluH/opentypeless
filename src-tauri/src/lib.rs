@@ -2187,15 +2187,6 @@ pub fn run() {
                     "settings" => show_main_window_at(app, "#/settings?pane=general"),
                     "history" => show_main_window_at(app, "#/history"),
                     "account" => show_main_window_at(app, "#/account"),
-                    "check_updates" => {
-                        if let Some(window) = app.get_webview_window("main") {
-                            let _ = window.emit("tray:check-updates", ());
-                            let _ = window.unminimize();
-                            let _ = window.show();
-                            let _ = window.set_focus();
-                            refresh_tray(app);
-                        }
-                    }
                     "about" => show_main_window_at(app, "#/settings?pane=about"),
                     id => {
                         if let Some(device) = tray::microphone_selection_from_menu_id(id) {
